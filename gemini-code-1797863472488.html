@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DXY-110 Policy Trigger & Pass-Through Simulator | Econ408 DSS</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      padding: 28px 24px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+    }
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 0.95rem;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      font-size: 0.8rem;
+      color: #f8fafc;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      color: #0f172a;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    .field small {
+      color: var(--muted);
+      font-size: 0.78rem;
+      display: block;
+      margin-top: 3px;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .alert-green { background: var(--green-bg); color: var(--green); border-color: #86efac; }
+    .alert-amber { background: var(--amber-bg); color: var(--amber); border-color: #fcd34d; }
+    .alert-red { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
+    .error-box {
+      display: none;
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi .label { font-size: 0.8rem; color: var(--muted); }
+    .kpi .value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: #0f172a; }
+    .bar-group { margin: 12px 0; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #f8fafc; font-weight: 600; }
+    .note {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>DXY-110 Policy Trigger &amp; Pass-Through Simulator</h1>
+      <p>ระบบสนับสนุนการตัดสินใจ (DSS) จำลองผลของการแข็งค่าของดอลลาร์สหรัฐ (DXY) และราคาน้ำมันดิบ Brent ต่อราคาน้ำมันในสกุลเงินบาท (P_local) และภาระนำเข้าน้ำมันสุทธิเทียบ GDP ของประเทศไทย</p>
+      <span class="badge">Econ408 Research-to-DSS • อ้างอิงผลข้อมูลสังเคราะห์ Assignment 4_1 (Seed 4081–4083)</span>
+    </header>
+
+    <div class="grid">
+      <!-- Input Panel -->
+      <aside class="card">
+        <h2>แผงควบคุมตัวแปร (Input Panel)</h2>
+        <div class="field">
+          <label for="scenario">สถานการณ์เศรษฐกิจ (Scenario)</label>
+          <select id="scenario">
+            <option value="ideal">Scenario 1: Ideal (Seed 4081 • ความผันผวนต่ำ)</option>
+            <option value="realistic" selected>Scenario 2: Realistic (Seed 4082 • ปกติ + วิกฤต)</option>
+            <option value="adverse">Scenario 3: Adverse (Seed 4083 • Structural Break)</option>
+          </select>
+          <small>สลับเพื่อดูความแตกต่างของค่า Pass-Through และ IRF ตามบทที่ 4</small>
+        </div>
+
+        <div class="field">
+          <label for="dxyBase">DXY เส้นทางฐาน (Base)</label>
+          <input type="number" id="dxyBase" value="104.44" step="0.01" min="70" max="140" />
+          <small>ค่าเริ่มต้น 104.44 จุด (ปลายพฤศจิกายน 2026 ตามบทที่ 1)</small>
+        </div>
+
+        <div class="field">
+          <label for="dxyTarget">
+            <span>DXY เป้าหมาย (What-if)</span>
+            <span id="dxyTargetVal">110.00</span>
+          </label>
+          <input type="range" id="dxyTargetRange" min="90" max="130" step="0.1" value="110" />
+          <input type="number" id="dxyTarget" value="110.00" step="0.1" min="90" max="130" style="margin-top:6px;" />
+          <small>เส้นเตือนภัยเชิงนโยบาย: 110.00 จุด</small>
+        </div>
+
+        <div class="field">
+          <label for="brentPct">
+            <span>%Δ ราคาน้ำมัน Brent ในสกุล USD</span>
+            <span id="brentPctVal">0.0%</span>
+          </label>
+          <input type="range" id="brentPctRange" min="-30" max="30" step="0.5" value="0" />
+          <input type="number" id="brentPct" value="0" step="0.5" min="-30" max="30" style="margin-top:6px;" />
+          <small>ตั้งเป็น 0% เพื่อดูผลของค่าเงินดอลลาร์เพียงอย่างเดียว</small>
+        </div>
+
+        <div class="field">
+          <label for="oilShare">สัดส่วนนำเข้าน้ำมันสุทธิ/GDP (b, %)</label>
+          <input type="number" id="oilShare" value="2.3" step="0.1" min="0.5" max="15" />
+          <small>ค่าเริ่มต้น 2.3% (สอดคล้องผลบทที่ 4); ปรับเป็น 4.7% หรือ 6.0% ได้ตาม Nomura/BofA</small>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="runBtn">Run Simulation</button>
+          <button class="btn-secondary" id="resetBtn">Reset to Default</button>
+        </div>
+        <div class="error-box" id="errorBox"></div>
+      </aside>
+
+      <!-- Results Dashboard -->
+      <main>
+        <div class="card">
+          <h2>ผลลัพธ์การจำลอง (Results Dashboard)</h2>
+          <div id="triggerBanner" class="alert alert-red">สถานะ: เฝ้าระวังระดับสูง (Red Trigger)</div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="label">การเปลี่ยนแปลง DXY (%ΔDXY)</div>
+              <div class="value" id="kpiDxy">+5.32%</div>
+            </div>
+            <div class="kpi">
+              <div class="label">ราคาน้ำมันในรูปบาท (%ΔP_local)</div>
+              <div class="value" id="kpiPlocal">+2.41%</div>
+            </div>
+            <div class="kpi">
+              <div class="label">ภาระนำเข้าน้ำมันสุทธิ/GDP (จุด %)</div>
+              <div class="value" id="kpiGdp">+0.056</div>
+            </div>
+          </div>
+
+          <h3>เปรียบเทียบองค์ประกอบผลกระทบต่อราคาน้ำมันในสกุลบาท (%ΔP_local)</h3>
+          <div class="bar-group">
+            <div class="bar-label">
+              <span>ผลจากค่าเงิน (β_DXY × %ΔDXY)</span>
+              <span id="fxContribText">+2.41%</span>
+            </div>
+            <div class="bar-track">
+              <div id="fxBar" class="bar-fill" style="width: 48%; background:#ef4444;"></div>
+            </div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-label">
+              <span>ผลจากราคาน้ำมันโลก (β_Brent × %ΔBrent)</span>
+              <span id="oilContribText">0.00%</span>
+            </div>
+            <div class="bar-track">
+              <div id="oilBar" class="bar-fill" style="width: 0%; background:#2563eb;"></div>
+            </div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-label">
+              <span><strong>ผลสุทธิต่อราคาบาท (%ΔP_local)</strong></span>
+              <strong id="netContribText">+2.41%</strong>
+            </div>
+            <div class="bar-track">
+              <div id="netBar" class="bar-fill" style="width: 48%; background:#0f172a;"></div>
+            </div>
+          </div>
+
+          <p id="interpretationText" style="margin-top:14px; font-size:0.93rem;"></p>
+        </div>
+
+        <div class="card">
+          <h2>เปรียบเทียบค่า IRF จากการขึ้นดอกเบี้ย Fed (3 สถานการณ์ในบทที่ 4)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ตัวชี้วัด</th>
+                <th>Scenario 1: Ideal</th>
+                <th>Scenario 2: Realistic</th>
+                <th>Scenario 3: Adverse</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>IRF: DXY ← Fed (h=1 เดือน)</td>
+                <td>+0.0075</td>
+                <td>+0.0106</td>
+                <td>+0.0210</td>
+              </tr>
+              <tr>
+                <td>IRF: DXY ← Fed (h=6 เดือน)</td>
+                <td>+0.0070</td>
+                <td>+0.0065</td>
+                <td>+0.0177</td>
+              </tr>
+              <tr>
+                <td>IRF: Brent ← Fed (h=1 เดือน)</td>
+                <td>-0.0088</td>
+                <td>-0.0090</td>
+                <td>-0.0220</td>
+              </tr>
+              <tr>
+                <td>IRF: Brent ← Fed (h=6 เดือน)</td>
+                <td>-0.0102</td>
+                <td>-0.0096</td>
+                <td>-0.0317</td>
+              </tr>
+              <tr>
+                <td>Pass-Through (DXY → P_local)</td>
+                <td>0.4386</td>
+                <td>0.4535</td>
+                <td>0.4460</td>
+              </tr>
+              <tr>
+                <td>Pass-Through (Brent → P_local)</td>
+                <td>1.0052</td>
+                <td>1.0143</td>
+                <td>0.9913</td>
+              </tr>
+              <tr>
+                <td>R² สมการ Pass-Through ไทย</td>
+                <td>0.9247</td>
+                <td>0.9050</td>
+                <td>0.9227</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>วิธีใช้งาน • สมมติฐาน และข้อจำกัด</h2>
+          <ol style="margin-top:0; padding-left:18px; font-size:0.9rem;">
+            <li>เลือกสถานการณ์เศรษฐกิจ (Scenario 1–3) จากแผงควบคุมด้านซ้าย</li>
+            <li>ปรับค่า DXY เป้าหมาย (เช่น 110 จุด) และ %Δ ราคาน้ำมันดิบ Brent ตามสมมติฐานที่ต้องการทดสอบ</li>
+            <li>กด <strong>Run Simulation</strong> เพื่อดูการเปลี่ยนแปลงของ <code>P_local</code>, ภาระนำเข้า/GDP และป้ายสัญญาณเตือน</li>
+          </ol>
+          <div class="note">
+            <strong>ข้อจำกัดสำคัญ:</strong> ค่าพารามิเตอร์ทั้งหมดอ้างอิงจาก<strong>ข้อมูลสังเคราะห์ (T = 262, Seed 4081–4083)</strong> ใน Assignment 4_1 เพื่อสาธิตกลไกทางเศรษฐศาสตร์ ไม่ใช่คำพยากรณ์ตลาดจริงหรือผลเชิงประจักษ์ขั้นสุดท้าย เมื่อเกิดจุดเปลี่ยนโครงสร้าง (Scenario 3) ผล SVAR จะอ่อนไหวมากขึ้น (คะแนน Robustness 6.5/10) และควรตรวจสอบซ้ำด้วยข้อมูลจริงจาก FRED, EIA และ ธปท.
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer>
+      พัฒนาโดย นางสาวอักษราภัค วงค์แต้ม (671610454) • รายวิชา Econ408 Research Methodology in Economics มหาวิทยาลัยเชียงใหม่ (ปีการศึกษา 2569)
+    </footer>
+  </div>
+
+  <script>
+    const PARAMS = {
+      ideal: { name: "Scenario 1: Ideal", bDxy: 0.4386, bBrent: 1.0052, r2: 0.9247 },
+      realistic: { name: "Scenario 2: Realistic", bDxy: 0.4535, bBrent: 1.0143, r2: 0.9050 },
+      adverse: { name: "Scenario 3: Adverse", bDxy: 0.4460, bBrent: 0.9913, r2: 0.9227 }
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function syncInputs() {
+      el("dxyTarget").value = el("dxyTargetRange").value;
+      el("dxyTargetVal").textContent = Number(el("dxyTargetRange").value).toFixed(2);
+      el("brentPct").value = el("brentPctRange").value;
+      el("brentPctVal").textContent = Number(el("brentPctRange").value).toFixed(1) + "%";
+    }
+
+    el("dxyTargetRange").addEventListener("input", () => { syncInputs(); runSimulation(); });
+    el("dxyTarget").addEventListener("input", () => {
+      el("dxyTargetRange").value = el("dxyTarget").value;
+      el("dxyTargetVal").textContent = Number(el("dxyTarget").value || 0).toFixed(2);
+    });
+    el("brentPctRange").addEventListener("input", () => { syncInputs(); runSimulation(); });
+    el("brentPct").addEventListener("input", () => {
+      el("brentPctRange").value = el("brentPct").value;
+      el("brentPctVal").textContent = Number(el("brentPct").value || 0).toFixed(1) + "%";
+    });
+    el("scenario").addEventListener("change", runSimulation);
+    el("runBtn").addEventListener("click", runSimulation);
+    el("resetBtn").addEventListener("click", () => {
+      el("scenario").value = "realistic";
+      el("dxyBase").value = "104.44";
+      el("dxyTargetRange").value = "110";
+      el("dxyTarget").value = "110.00";
+      el("brentPctRange").value = "0";
+      el("brentPct").value = "0";
+      el("oilShare").value = "2.3";
+      syncInputs();
+      el("errorBox").style.display = "none";
+      runSimulation();
+    });
+
+    function fmtSigned(val, suffix = "%", dec = 2) {
+      return (val >= 0 ? "+" : "") + val.toFixed(dec) + suffix;
+    }
+
+    function runSimulation() {
+      const scenarioKey = el("scenario").value;
+      const p = PARAMS[scenarioKey];
+      const dxyBase = parseFloat(el("dxyBase").value);
+      const dxyTarget = parseFloat(el("dxyTarget").value);
+      const brentPct = parseFloat(el("brentPct").value);
+      const oilShare = parseFloat(el("oilShare").value);
+
+      const errBox = el("errorBox");
+      if (
+        isNaN(dxyBase) || isNaN(dxyTarget) || isNaN(brentPct) || isNaN(oilShare) ||
+        dxyBase <= 0 || dxyTarget <= 0 || oilShare < 0 || oilShare > 30
+      ) {
+        errBox.textContent = "กรุณากรอกตัวเลขที่ถูกต้อง (DXY ต้องมากกว่า 0 และสัดส่วนนำเข้าน้ำมัน/GDP ต้องอยู่ระหว่าง 0–30%)";
+        errBox.style.display = "block";
+        return;
+      }
+      errBox.style.display = "none";
+
+      const dxyPct = ((dxyTarget / dxyBase) - 1) * 100;
+      const fxContrib = p.bDxy * dxyPct;
+      const oilContrib = p.bBrent * brentPct;
+      const pLocalPct = fxContrib + oilContrib;
+      const gdpDelta = oilShare * (pLocalPct / 100);
+
+      el("kpiDxy").textContent = fmtSigned(dxyPct, "%", 2);
+      el("kpiPlocal").textContent = fmtSigned(pLocalPct, "%", 2);
+      el("kpiGdp").textContent = fmtSigned(gdpDelta, " จุด %", 3);
+
+      el("fxContribText").textContent = fmtSigned(fxContrib, "%", 2);
+      el("oilContribText").textContent = fmtSigned(oilContrib, "%", 2);
+      el("netContribText").textContent = fmtSigned(pLocalPct, "%", 2);
+
+      const scale = Math.max(Math.abs(fxContrib), Math.abs(oilContrib), Math.abs(pLocalPct), 5);
+      el("fxBar").style.width = Math.min(100, (Math.abs(fxContrib) / scale) * 100) + "%";
+      el("oilBar").style.width = Math.min(100, (Math.abs(oilContrib) / scale) * 100) + "%";
+      el("netBar").style.width = Math.min(100, (Math.abs(pLocalPct) / scale) * 100) + "%";
+
+      const banner = el("triggerBanner");
+      banner.className = "alert";
+      if (dxyTarget >= 110 || pLocalPct >= 5) {
+        banner.classList.add("alert-red");
+        banner.textContent = "สถานะ: เตือนภัยสูง (Red Trigger) — DXY แตะ/ทะลุ 110 จุด หรือราคาน้ำมันบาทพุ่งแรง";
+      } else if (dxyTarget >= 107 || pLocalPct >= 2) {
+        banner.classList.add("alert-amber");
+        banner.textContent = "สถานะ: เฝ้าระวัง (Amber Trigger) — แรงกดดันต้นทุนพลังงานเริ่มสูงขึ้น";
+      } else {
+        banner.classList.add("alert-green");
+        banner.textContent = "สถานะ: ปกติ (Green) — แรงกดดันจากค่าเงินและราคาน้ำมันยังอยู่ในกรอบจำกัด";
+      }
+
+      el("interpretationText").textContent =
+        `ภายใต้ ${p.name} (β_DXY = ${p.bDxy}, β_Brent = ${p.bBrent}, R² = ${p.r2}) ` +
+        `การเปลี่ยน DXY จาก ${dxyBase.toFixed(2)} ไป ${dxyTarget.toFixed(2)} (${fmtSigned(dxyPct, "%", 2)}) ` +
+        `ร่วมกับ %ΔBrent ที่ ${fmtSigned(brentPct, "%", 1)} ทำให้ราคาน้ำมันดิบในสกุลเงินบาทเปลี่ยนแปลงราว ` +
+        `${fmtSigned(pLocalPct, "%", 2)} และภาระนำเข้าน้ำมันสุทธิเทียบ GDP เปลี่ยนแปลงราว ${fmtSigned(gdpDelta, " จุดร้อยละ", 3)} ` +
+        `(หมายเหตุ: ผลคำนวณจากพารามิเตอร์ข้อมูลสังเคราะห์ Assignment 4_1)`;
+    }
+
+    syncInputs();
+    runSimulation();
+  </script>
+</body>
+</html>
