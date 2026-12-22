@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DXY-110 Policy Trigger & Pass-Through Lab | Econ408 DSS</title>
+  <title>DXY-110 Policy Trigger &amp; Pass-Through Lab | Econ408 DSS</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -121,12 +121,11 @@
   <div class="container">
     <header>
       <h1>DXY-110 Policy Trigger &amp; Pass-Through Lab</h1>
-      <p>ระบบสนับสนุนการตัดสินใจ (DSS) แบบจำลองต่อเนื่อง 6 เดือน สำหรับวิเคราะห์ผลของการแข็งค่าของดอลลาร์สหรัฐ (DXY) และราคาน้ำมันดิบ Brent ต่อราคาน้ำมันในสกุลเงินบาท (P_local) และภาระนำเข้าน้ำมันสุทธิ/GDP</p>
-      <span class="badge">CHIANG MAI UNIVERSITY · ECON408 · Assignment 4.2 Web Edition</span>
+      <p>จำลองผลดอลลาร์แข็ง (DXY) และราคาน้ำมัน Brent ต่อราคาน้ำมันบาทไทยและภาระนำเข้า/GDP (ต่อเนื่อง 6 เดือน)</p>
+      <span class="badge">Econ408 • มหาวิทยาลัยเชียงใหม่ • อักษราภัค วงค์แต้ม (671610454)</span>
     </header>
 
     <div class="grid">
-      <!-- Left: Tester Info + Input Panel -->
       <aside>
         <div class="card">
           <div class="section-tag">1. ข้อมูลผู้ทดลองใช้งาน (Tester Profile)</div>
@@ -189,7 +188,6 @@
         </div>
       </aside>
 
-      <!-- Right: Dashboard -->
       <main>
         <div class="card">
           <div id="testerBadge" class="tester-pill">ผู้ทดลอง: ยังไม่ระบุชื่อ • รหัสนักศึกษา: -</div>
@@ -351,7 +349,6 @@
       const xPos = (i) => pad.l + (i / 6) * (w - pad.l - pad.r);
       const yPos = (v) => pad.t + ((maxV - v) / range) * (h - pad.t - pad.b);
 
-      // Zero line & grid
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -368,7 +365,6 @@
       ctx.fillText("0.0%", 6, yPos(0) + 4);
       ctx.fillText(minV.toFixed(1) + "%", 6, h - pad.b);
 
-      // Draw line helper
       const plotLine = (key, color) => {
         ctx.strokeStyle = color;
         ctx.lineWidth = 2.5;
@@ -430,11 +426,12 @@
         status = "Red Trigger";
         banner.classList.add("alert-red");
         banner.textContent = "สถานะ: เตือนภัยสูง (Red Trigger) — DXY แตะ/ทะลุ 110 จุด หรือราคาน้ำมันบาทพุ่งแรง";
-      } else if (dxyTarget >= 107 && cur.dxyPct > 0 || cur.pLocalPct >= 2) {
+      } else if ((dxyTarget >= 107 && cur.dxyPct > 0) || cur.pLocalPct >= 2) {
         status = "Amber Trigger";
         banner.classList.add("alert-amber");
         banner.textContent = "สถานะ: เฝ้าระวัง (Amber Trigger) — แรงกดดันต้นทุนพลังงานเริ่มสูงขึ้น";
       } else {
+        status = "Green";
         banner.classList.add("alert-green");
         banner.textContent = "สถานะ: ปกติ (Green) — แรงกดดันจากค่าเงินและราคาน้ำมันยังอยู่ในกรอบจำกัด";
       }
